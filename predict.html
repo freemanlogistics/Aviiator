@@ -1,0 +1,1776 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101014">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
+<title>Aviator Predictor V16 Pro</title>
+
+<style>
+:root {
+  --bg: #050807;
+  --panel: rgba(15, 20, 18, .88);
+  --text: #fff;
+  --muted: #aaa;
+  --red: #ff172e;
+  --gold: #d9a52e;
+  --green: #20d879;
+  --border: rgba(217,165,46,.35);
+  --green-glow: rgba(0,220,100,.15);
+}
+
+[data-theme="light"] {
+  --bg: #e9ecea;
+  --panel: rgba(255,255,255,.94);
+  --text: #171717;
+  --muted: #666;
+  --red: #d90020;
+  --gold: #a87916;
+  --green: #078e4b;
+  --border: rgba(168,121,22,.35);
+  --green-glow: rgba(0,150,65,.10);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow-x: hidden;
+	overflow-y: auto;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(255,0,30,.10), transparent 40%),
+    radial-gradient(ellipse at 85% 80%, var(--green-glow), transparent 45%),
+    linear-gradient(135deg,#030504,#07150e 45%,#020806 100%);
+  transition: background .4s, color .4s;
+}
+
+body::before {
+  content: ""; position: fixed; inset: -20%; z-index: -2;
+  background:
+    radial-gradient(40% 40% at 20% 25%, rgba(255,26,51,.28), transparent 70%),
+    radial-gradient(45% 45% at 80% 80%, rgba(16,180,90,.26), transparent 70%);
+  filter: blur(40px);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to { transform: translate3d(4%, -3%, 0) scale(1.12) rotate(4deg); }
+}
+
+/* subtle scanlines + vignette */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.65));
+}
+
+button, input {
+  font: inherit;
+}
+
+.date {
+    position: static;
+    transform: none;
+    display: block;
+    width: 100%;
+    margin: 15px auto 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.top-bar {
+  position: relative;
+  margin: 15px 15px 0;
+  padding: 14px 65px;
+  text-align: center;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: white;
+  border-radius: 9px;
+  background: linear-gradient(110deg,#850014,#ff102b,#9b0018);
+  border: 1px solid rgba(255,190,90,.7);
+  box-shadow: 0 0 20px rgba(255,0,30,.25),
+              inset 0 1px rgba(255,255,255,.3);
+}
+
+.top-bar, .tg-card {
+  background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(219, 43, 31,.7));
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255,190,90,.2);
+  box-shadow: 0 10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25);
+}
+/* moving light sweep */
+.top-bar { position: relative; overflow: hidden; }
+.top-bar::after {
+  content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent);
+  transform: skewX(-20deg); animation: sweep 5s ease-in-out infinite;
+}
+@keyframes sweep { to { left: 130%; } }
+
+.top-controls {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 6px;
+}
+
+.top-controls button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 8px;
+  background: rgba(0,0,0,.3);
+  color: white;
+  cursor: pointer;
+}
+
+.main {
+  width: min(100%, 600px);
+  margin: auto;
+  padding: 55px 20px 30px;
+  text-align: center;
+}
+
+.logo-animation {
+  animation: appear 1s ease both;
+}
+
+.plane img {
+    display: block;
+    width: 95px;
+    height: 95px;
+    object-fit: contain;
+    margin: auto;
+}
+
+.logo-text {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: clamp(34px,7vw,48px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -2px;
+  color: var(--red);
+  text-shadow: 0 0 20px rgba(255,0,30,.4);
+}
+
+.logo-tag {
+  display: block;
+  margin-top: 4px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.logo-line {
+  width: 110px;
+  height: 2px;
+  margin: 15px auto;
+  background: linear-gradient(90deg,transparent,var(--red),var(--gold),var(--red),transparent);
+  box-shadow: 0 0 12px rgba(255,0,30,.5);
+}
+
+.intro {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.predict-wrap {
+  margin: 55px auto 20px;
+  width: 215px;
+  height: 215px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle,#173c29 0%,#07180f 65%,#020604 100%);
+  box-shadow: 0 0 0 8px rgba(32,216,121,.06),
+              0 0 35px rgba(32,216,121,.18),
+              inset 0 0 25px rgba(0,0,0,.8);
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.predict-button {
+  width: 175px;
+  height: 175px;
+  border-radius: 50%;
+  border: 3px solid #8affb9;
+  color: white;
+  font-size: 23px;
+  font-weight: 1000;
+  letter-spacing: 2px;
+  cursor: pointer;
+  background: radial-gradient(circle at 35% 25%,#75ffac,#12b85e 45%,#056c35 100%);
+  box-shadow: 0 9px 0 #034c27,
+              0 15px 25px rgba(0,0,0,.65),
+              0 0 30px rgba(32,216,121,.45),
+              inset 0 4px 10px rgba(255,255,255,.45);
+  text-shadow: 0 2px 5px rgba(0,0,0,.45);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.predict-btn-wrap { perspective: 800px; position: relative; }
+
+.predict-btn-wrap::before {            /* spinning conic ring */
+  content: ""; position: absolute; inset: -14px; border-radius: 50%;
+  background: conic-gradient(from 0deg, #10b45a, transparent 30%, #ff1a33, transparent 70%, #10b45a);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+          mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+  animation: spin 6s linear infinite;
+  filter: drop-shadow(0 0 10px rgba(16,180,90,.8));
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.predict-btn {
+  transform: rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition: transform .15s ease-out, box-shadow .3s;
+  box-shadow: 0 20px 50px rgba(16,180,90,.35), inset 0 -8px 20px rgba(0,0,0,.35),
+              inset 0 8px 16px rgba(255,255,255,.35);
+  animation: breathe 3s ease-in-out infinite;
+}
+.predict-btn:active { transform: scale(.94) translateZ(-10px); }
+@keyframes breathe { 50% { box-shadow: 0 20px 80px rgba(16,180,90,.6), inset 0 -8px 20px rgba(0,0,0,.35), inset 0 8px 16px rgba(255,255,255,.4); } }
+
+.predict-button.generated {
+  color: #35f28b;
+  background: radial-gradient(circle at 35% 25%, #101713, #050806 72%);
+  border-color: #20d879;
+  box-shadow: 0 0 0 5px rgba(32,216,121,.08),
+              0 0 28px rgba(32,216,121,.28),
+              inset 0 0 18px rgba(32,216,121,.08);
+  text-shadow: 0 0 12px rgba(32,216,121,.35);
+}
+
+.predict-button:disabled {
+  cursor: wait;
+  opacity: .82;
+}
+
+.predict-status {
+  min-height: 18px;
+  margin: 12px auto 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .6px;
+}
+
+.simulation-link {
+  display: none;
+  width: fit-content;
+  margin: 12px auto 0;
+  padding: 10px 15px;
+  border: 1px solid rgba(32,216,121,.4);
+  border-radius: 8px;
+  color: var(--green);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.simulation-link.show {
+  display: block;
+}
+
+.predict-button:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 13px 0 #034c27,
+              0 20px 30px rgba(0,0,0,.6),
+              0 0 40px rgba(32,216,121,.6);
+}
+
+.predict-button:active {
+  transform: translateY(5px);
+  box-shadow: 0 3px 0 #034c27;
+}
+
+.footer-note {
+  margin-top: 35px;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+/* Initial loader */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #050807;
+  transition: opacity .5s, visibility .5s;
+}
+
+.loader.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-content {
+  text-align: center;
+}
+
+.loader-content h2 {
+  color: var(--red);
+  font-style: italic;
+  font-size: 27px;
+}
+
+.loader-content p {
+  color: var(--gold);
+  margin-top: 7px;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  margin: 20px auto;
+  border: 3px solid rgba(255,255,255,.12);
+  border-top-color: var(--red);
+  border-right-color: var(--gold);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+/* OTP modal */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0,0,0,.78);
+  backdrop-filter: blur(12px);
+}
+
+.modal-overlay.show {
+  display: flex;
+  animation: fadeIn .3s ease;
+}
+
+.activation-modal {
+  position: relative;
+  overflow: hidden;
+  width: min(100%,410px);
+  padding: 35px 27px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: 0 20px 70px rgba(0,0,0,.65),
+              0 0 35px rgba(255,0,30,.10);
+  animation: modalUp .4s ease;
+}
+
+.modal-glow {
+  position: absolute;
+  top: -100px;
+  left: 50%;
+  width: 220px;
+  height: 180px;
+  transform: translateX(-50%);
+  background: rgba(255,0,30,.15);
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.modal-logo {
+  position: relative;
+  color: var(--red);
+  font-size: 35px;
+  font-weight: 1000;
+  font-style: italic;
+  text-shadow: 0 0 20px rgba(255,0,30,.5);
+}
+
+.modal-tag {
+  position: relative;
+  margin-top: 3px;
+  color: var(--gold);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.activation-modal h2 {
+  position: relative;
+  margin-top: 27px;
+  font-size: 21px;
+}
+
+.modal-description {
+  position: relative;
+  margin: 9px 0 23px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.code-label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.code-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 15px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(0,0,0,.35);
+}
+
+.code-prefix {
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+#otpInput {
+  width: 95px;
+  padding: 5px;
+  border: none;
+  outline: none;
+  color: var(--green);
+  background: transparent;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-align: center;
+}
+
+#otpInput::placeholder {
+  color: rgba(255,255,255,.3);
+  letter-spacing: 2px;
+}
+
+#submitBtn {
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  background: linear-gradient(110deg,#9b0018,#ff172e,#9b0018);
+  font-weight: 900;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 5px 18px rgba(255,0,30,.2);
+}
+
+#submitBtn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.message {
+  min-height: 20px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.message.error {
+  color: #ff5263;
+}
+
+.message.success {
+  color: var(--green);
+}
+
+.contact-admin {
+  display: block;
+  margin-top: 20px;
+  padding: 12px;
+  border: 1px solid rgba(32,216,121,.3);
+  border-radius: 10px;
+  color: var(--green);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 800;
+  transition: .2s;
+}
+
+.contact-admin:hover {
+  background: rgba(32,216,121,.08);
+}
+
+.modal-footer {
+  margin-top: 17px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Flight animation */
+
+.flight-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: none;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 50% 80%,rgba(255,0,30,.17),transparent 55%),
+    linear-gradient(180deg,#020504,#101a16 60%,#020504);
+}
+
+.flight-screen.show {
+  display: flex;
+}
+
+.flight-title {
+  z-index: 2;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  animation: fadeIn 1s ease;
+}
+
+.flight-plane {
+  z-index: 2;
+  margin-top: 30px;
+  color: #ff263c;
+  font-size: 100px;
+  text-shadow: 0 0 25px rgba(255,0,30,.8),
+               0 0 60px rgba(255,0,30,.4);
+  transform: rotate(-15deg);
+  animation: takeoff 3.5s ease-in forwards;
+}
+
+.flight-trail {
+  position: absolute;
+  left: 50%;
+  bottom: 20%;
+  width: 5px;
+  height: 0;
+  transform: translateX(-50%) rotate(15deg);
+  background: linear-gradient(transparent,#ff172e,transparent);
+  filter: blur(8px);
+  animation: trail 3.5s ease-in forwards;
+}
+
+.flight-message {
+  z-index: 2;
+  margin-top: 35px;
+  color: white;
+  font-size: 11px;
+  letter-spacing: 2px;
+  opacity: .8;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes floating {
+  0%,100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-10px) rotate(-3deg); }
+}
+
+@keyframes breathe {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalUp {
+  from { opacity: 0; transform: translateY(25px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes takeoff {
+  0% { transform: translate(0,0) rotate(-15deg) scale(1); opacity: 1; }
+  70% { transform: translate(90px,-180px) rotate(-15deg) scale(.8); opacity: 1; }
+  100% { transform: translate(180px,-450px) rotate(-15deg) scale(.35); opacity: 0; }
+}
+
+@keyframes trail {
+  0% { height: 0; opacity: 0; }
+  30% { height: 180px; opacity: .8; }
+  100% { height: 450px; opacity: 0; }
+}
+
+@media(max-width:480px) {
+body{
+	width: 90%;
+}
+  .top-bar {
+    margin: 10px 10px 0;
+    padding: 13px 65px 13px 12px;
+  }
+
+  .main {
+    padding-top: 42px;
+  }
+
+  .predict-wrap {
+    margin-top: 45px;
+  }
+
+  .activation-modal {
+    padding: 30px 20px;
+  }
+
+  .footer {
+  margin-top: 25px;
+}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Predict Next button */
+
+.predict-next {
+  display: none;
+  width: 190px;
+  margin: 22px auto 0;
+  padding: 14px 20px;
+  border: 1px solid #8affb9;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(110deg, #08783b, #12b85e, #056c35);
+  box-shadow: 0 5px 18px rgba(32,216,121,.2);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.predict-next.show {
+  display: block;
+  animation: appear .35s ease both;
+}
+
+.predict-next:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(32,216,121,.35);
+}
+
+.predict-next:active {
+  transform: translateY(2px);
+}
+
+/* Telegram footer */
+
+.footer {
+  width: min(100% - 40px, 420px);
+  margin: 35px auto 25px;
+  padding: 17px;
+  text-align: center;
+  border: 1px solid rgba(217,165,46,.3);
+  border-radius: 12px;
+  /*background: var(--panel);*/
+  box-shadow: 0 5px 20px rgba(0,0,0,.2);
+}
+
+.footer p {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 20px;
+  border: 1px solid rgba(32,216,121,.45);
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(110deg,#08783b,#12b85e);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .8px;
+  box-shadow: 0 4px 14px rgba(32,216,121,.18);
+  transition: .2s;
+}
+
+.footer a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(32,216,121,.3);
+}
+
+
+/* =========================================
+   RESPONSIVE LAYOUT REFINEMENTS
+========================================= */
+
+/* Prevent horizontal overflow */
+html {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    width: 100%;
+    min-width: 320px;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* TOP BAR */
+.top-bar {
+    width: calc(100% - 30px);
+    max-width: 900px;
+    min-height: 55px;
+    margin: 15px auto 0;
+    padding: 14px 105px 14px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    font-size: clamp(13px, 3vw, 17px);
+}
+
+.top-controls {
+    right: 10px;
+    gap: 5px;
+}
+
+.top-controls button {
+    flex-shrink: 0;
+}
+
+/* MAIN CONTENT */
+.main {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: clamp(30px, 7vw, 55px) 16px 25px;
+}
+
+.logo-animation,
+.logo-text,
+.logo-tag {
+    max-width: 100%;
+}
+
+.plane img {
+    width: clamp(70px, 18vw, 95px);
+    height: clamp(70px, 18vw, 95px);
+}
+
+/* DATE */
+.date {
+    position: static;
+    display: block;
+    width: 100%;
+    margin: 15px auto 0;
+    transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+}
+
+/* PREDICTION BUTTON */
+.predict-wrap {
+    width: clamp(165px, 55vw, 215px);
+    height: clamp(165px, 55vw, 215px);
+    margin: clamp(35px, 9vw, 55px) auto 20px;
+}
+
+.predict-button {
+    width: 81%;
+    height: 81%;
+    max-width: 175px;
+    max-height: 175px;
+    font-size: clamp(19px, 5vw, 23px);
+}
+
+.predict-status {
+    width: 100%;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 8px;
+    overflow-wrap: anywhere;
+}
+
+/* PREDICT NEXT */
+.predict-next {
+    width: min(190px, 90%);
+    max-width: 100%;
+}
+
+/* FOOTER */
+.footer {
+    width: calc(100% - 30px);
+    max-width: 420px;
+    margin: 30px auto 20px;
+}
+
+.footer a {
+    max-width: 100%;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+}
+
+/* ACTIVATION MODAL */
+.modal-overlay {
+    padding: 14px;
+    overflow-y: auto;
+}
+
+.activation-modal {
+    width: 100%;
+    max-width: 410px;
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+    padding: clamp(22px, 6vw, 35px) clamp(16px, 5vw, 27px);
+}
+
+.code-entry {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+}
+
+#otpInput {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* FLIGHT ANIMATION */
+.flight-plane {
+    font-size: clamp(65px, 18vw, 100px);
+    max-width: 100%;
+}
+
+.flight-message {
+    max-width: calc(100% - 30px);
+    text-align: center;
+    line-height: 1.6;
+}
+
+/* SMALL PHONES */
+@media (max-width: 380px) {
+	body{
+		width: 90%;
+	}
+    .top-bar {
+        width: calc(100% - 20px);
+        margin-top: 10px;
+        padding: 12px 91px 12px 10px;
+        letter-spacing: 1px;
+        font-size: 12px;
+    }
+
+    .top-controls {
+        right: 7px;
+        gap: 4px;
+    }
+
+    .top-controls button {
+        width: 31px;
+        height: 31px;
+    }
+
+    .main {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .logo-text {
+        font-size: 36px;
+    }
+
+    .logo-tag {
+        font-size: 9px;
+        letter-spacing: 2px;
+    }
+
+    .intro {
+        font-size: 11px;
+    }
+
+    .predict-status {
+        font-size: 10px;
+    }
+
+    .footer {
+        width: calc(100% - 24px);
+        padding: 14px 10px;
+    }
+
+    .footer a {
+        font-size: 11px;
+        padding: 10px 12px;
+    }
+}
+
+/* SHORT SCREENS */
+@media (max-height: 650px) {
+	body{
+		width: 90%;
+	}
+    .main {
+        padding-top: 22px;
+    }
+
+    .predict-wrap {
+        margin-top: 25px;
+    }
+
+    .footer {
+        margin-top: 20px;
+    }
+}
+
+/* REDUCED MOTION SUPPORT */
+@media (prefers-reduced-motion: reduce) {
+    .predict-wrap,
+    .logo-animation {
+        animation: none;
+    }
+}
+
+
+/* =========================================
+   V16 PRO — CINEMATIC 3D VISUAL UPGRADE
+   Preserves original colour palette
+========================================= */
+
+/* Atmospheric background */
+body {
+    position: relative;
+    isolation: isolate;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background:
+        radial-gradient(circle at 50% 38%,
+            rgba(32,216,121,.055), transparent 35%),
+        radial-gradient(circle at 15% 15%,
+            rgba(255,23,46,.07), transparent 35%),
+        radial-gradient(circle at 85% 85%,
+            rgba(217,165,46,.055), transparent 35%),
+        repeating-linear-gradient(
+            90deg,
+            transparent 0,
+            transparent 49px,
+            rgba(255,255,255,.012) 50px
+        );
+
+    animation: atmosphereDrift 16s ease-in-out infinite alternate;
+}
+
+/* Premium header depth */
+.top-bar {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    box-shadow:
+        0 12px 35px rgba(0,0,0,.35),
+        0 0 25px rgba(255,23,46,.16),
+        inset 0 1px 0 rgba(255,255,255,.35);
+
+    transform: perspective(900px) rotateX(2deg);
+    transition: box-shadow .4s ease, transform .4s ease;
+}
+
+/* Logo cinematic entrance */
+.logo-animation {
+    transform-style: preserve-3d;
+}
+
+.plane img {
+    filter:
+        drop-shadow(0 0 8px rgba(255,23,46,.35))
+        drop-shadow(0 8px 12px rgba(0,0,0,.45));
+
+    animation: planeFloat 4s ease-in-out infinite;
+}
+
+.logo-text {
+    text-shadow:
+        0 0 10px rgba(255,23,46,.35),
+        0 0 28px rgba(255,23,46,.18),
+        0 5px 15px rgba(0,0,0,.5);
+}
+
+.logo-line {
+    animation: lineEnergy 3s ease-in-out infinite;
+}
+
+/* 3D Prediction Reactor */
+.predict-wrap {
+    position: relative;
+    isolation: isolate;
+    perspective: 1000px;
+    transform-style: preserve-3d;
+
+    box-shadow:
+        0 0 0 8px rgba(32,216,121,.045),
+        0 0 40px rgba(32,216,121,.17),
+        0 20px 45px rgba(0,0,0,.35),
+        inset 0 0 30px rgba(0,0,0,.8);
+}
+
+/* Inner orbital ring */
+.predict-wrap::before {
+    content: "";
+    position: absolute;
+    inset: -13px;
+    border-radius: 50%;
+    border: 1px solid rgba(32,216,121,.4);
+
+    box-shadow:
+        0 0 15px rgba(32,216,121,.12),
+        inset 0 0 15px rgba(32,216,121,.08);
+
+    pointer-events: none;
+    animation: reactorOrbit 12s linear infinite;
+}
+
+/* Outer gold orbital ring */
+.predict-wrap::after {
+    content: "";
+    position: absolute;
+    inset: -25px;
+    border-radius: 50%;
+    border: 1px dashed rgba(217,165,46,.38);
+
+    box-shadow: 0 0 15px rgba(217,165,46,.08);
+
+    pointer-events: none;
+    animation: reactorOrbitReverse 24s linear infinite;
+}
+
+/* 3D prediction button */
+.predict-button {
+    position: relative;
+    z-index: 2;
+    transform: translateZ(18px);
+    transform-style: preserve-3d;
+
+    box-shadow:
+        0 10px 0 #034c27,
+        0 18px 30px rgba(0,0,0,.55),
+        0 0 35px rgba(32,216,121,.35),
+        inset 0 4px 12px rgba(255,255,255,.5);
+
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease,
+        background .4s ease;
+}
+
+.predict-button:hover {
+    transform: translateY(-5px) translateZ(25px);
+
+    box-shadow:
+        0 14px 0 #034c27,
+        0 24px 35px rgba(0,0,0,.55),
+        0 0 50px rgba(32,216,121,.55),
+        inset 0 4px 12px rgba(255,255,255,.5);
+}
+
+.predict-button:active {
+    transform: translateY(5px) translateZ(5px);
+    box-shadow:
+        0 3px 0 #034c27,
+        0 8px 18px rgba(0,0,0,.45);
+}
+
+/* Generated prediction state */
+.predict-button.generated {
+    animation: generatedEnergy 2.5s ease-in-out infinite;
+}
+
+/* Status text */
+.predict-status {
+    text-shadow: 0 0 12px rgba(32,216,121,.12);
+    transition: color .3s ease;
+}
+
+/* Predict next button */
+.predict-next {
+    position: relative;
+    overflow: hidden;
+
+    box-shadow:
+        0 6px 18px rgba(32,216,121,.18),
+        inset 0 1px rgba(255,255,255,.2);
+}
+
+.predict-next::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+
+    background: linear-gradient(
+        100deg,
+        transparent,
+        rgba(255,255,255,.22),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+    animation: buttonSweep 4s ease-in-out infinite;
+}
+
+/* Futuristic activation modal */
+.activation-modal {
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+
+    box-shadow:
+        0 30px 90px rgba(0,0,0,.65),
+        0 0 35px rgba(255,23,46,.12),
+        inset 0 1px rgba(255,255,255,.08);
+
+    transform-style: preserve-3d;
+}
+
+.code-entry {
+    box-shadow:
+        inset 0 4px 15px rgba(0,0,0,.3),
+        0 0 15px rgba(217,165,46,.05);
+
+    transition: border-color .3s, box-shadow .3s;
+}
+
+.code-entry:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 18px rgba(217,165,46,.13);
+}
+
+/* Loader atmosphere */
+.loader {
+    background:
+        radial-gradient(circle at center,
+            rgba(32,216,121,.09),
+            transparent 38%),
+        #050807;
+}
+
+.loader-content {
+    animation: loaderFloat 3s ease-in-out infinite;
+}
+
+/* Flight screen atmosphere */
+.flight-screen {
+    background:
+        radial-gradient(ellipse at 50% 80%,
+            rgba(255,0,30,.2), transparent 55%),
+        radial-gradient(ellipse at 50% 40%,
+            rgba(32,216,121,.07), transparent 60%),
+        linear-gradient(180deg,#020504,#101a16 60%,#020504);
+}
+
+/* Footer depth */
+.footer {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    box-shadow:
+        0 15px 35px rgba(0,0,0,.2),
+        inset 0 1px rgba(255,255,255,.035);
+}
+
+/* =========================================
+   CINEMATIC ANIMATIONS
+========================================= */
+
+@keyframes atmosphereDrift {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+}
+
+@keyframes planeFloat {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-9px) rotate(-3deg); }
+}
+
+@keyframes reactorOrbit {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes reactorOrbitReverse {
+    to { transform: rotate(-360deg); }
+}
+
+@keyframes generatedEnergy {
+    0%,100% {
+        box-shadow:
+            0 0 0 5px rgba(32,216,121,.07),
+            0 0 25px rgba(32,216,121,.22),
+            inset 0 0 18px rgba(32,216,121,.08);
+    }
+    50% {
+        box-shadow:
+            0 0 0 9px rgba(32,216,121,.08),
+            0 0 42px rgba(32,216,121,.4),
+            inset 0 0 25px rgba(32,216,121,.15);
+    }
+}
+
+@keyframes lineEnergy {
+    0%,100% { opacity: .65; filter: brightness(1); }
+    50% { opacity: 1; filter: brightness(1.5); }
+}
+
+@keyframes buttonSweep {
+    0%,70% { left: -120%; }
+    100% { left: 160%; }
+}
+
+@keyframes loaderFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    .plane img,
+    .logo-line,
+    .predict-wrap::before,
+    .predict-wrap::after,
+    .predict-button.generated,
+    .predict-next::before,
+    .loader-content {
+        animation: none !important;
+    }
+}
+
+.logo { text-shadow: 0 0 8px #ff1a33, 0 0 28px rgba(255,26,51,.6); animation: flicker 6s infinite; }
+@keyframes flicker { 0%,92%,100% {opacity:1} 93% {opacity:.6} 95% {opacity:1} 97% {opacity:.75} }
+.plane-icon { animation: float 4s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(255,26,51,.7)); }
+@keyframes float { 50% { transform: translateY(-8px) rotate(-3deg); } }
+
+.result.reveal { animation: reveal .7s cubic-bezier(.2,.9,.2,1); }
+@keyframes reveal {
+  from { opacity: 0; filter: blur(14px); transform: scale(.8) translateY(10px); letter-spacing: .4em; }
+  to   { opacity: 1; filter: blur(0);   transform: none; }
+}
+
+.intro { position: fixed; inset: 0; background: #000; z-index: 99; pointer-events: none;
+         animation: fadeout 1.6s .3s forwards; }
+@keyframes fadeout { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+
+</style>
+</head>
+
+<body>
+
+
+<div class="top-bar">
+    Get Odd
+
+    <div class="top-controls">
+        <button id="soundToggle" aria-label="Toggle sound">
+            <i class="fas fa-volume-up" aria-hidden="true"></i>
+        </button>
+
+        <button id="themeToggle" aria-label="Toggle theme">
+            <i class="fas fa-sun" aria-hidden="true"></i>
+        </button>
+    </div>
+</div>
+
+
+<main class="main">
+  <div class="logo-animation">
+    <div class="plane"><img src="icons/icon.png" alt="Aviator airplane"/></div>
+    <span class="logo-text">Aviator</span>
+    <span class="logo-tag">PREDICTOR V16 PRO</span>
+    <div class="logo-line"></div>
+  </div>
+
+  <p class="intro"><!--YOUR NEXT FLIGHT STARTS HERE--></p>
+
+ <div class="predict-wrap">
+  <button class="predict-button" id="predictButton">
+    PREDICT
+  </button>
+  
+</div><br>
+
+	<div class="date" id="date"></div>
+
+<button class="predict-next" id="predictNext" type="button">
+  <i class="fas fa-forward" aria-hidden="true"></i>
+  PREDICT NEXT
+</button>
+
+  <p class="predict-status" id="predictStatus" role="status" aria-live="polite">
+  </p>
+
+
+</main>
+		<footer class="footer">
+		  <p>JOIN OUR TELEGRAM COMMUNITY</p>
+		  <a href="https://t.me/gabriell_anthonie"
+			 target="_blank"
+			 rel="noopener noreferrer">
+			<i class="fab fa-telegram-plane" aria-hidden="true"></i>
+			@gabriell_anthonie
+		  </a>
+		</footer>
+<!-- Initial page loader -->
+<div class="loader" id="loader">
+  <div class="loader-content">
+    <h2>Aviator</h2>
+    <p>PREDICTOR V16 PRO</p>
+    <div class="spinner"></div>
+  </div>
+</div>
+
+
+
+<script>
+
+function updateDate() {
+    const dateElement = document.getElementById("date");
+
+    if (!dateElement) return;
+
+    dateElement.textContent = new Date().toLocaleDateString("en-GB", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+updateDate();
+/* =====================================
+   THEME SETTINGS
+===================================== */
+
+const themeToggle = document.getElementById("themeToggle");
+const themeIcon = themeToggle.querySelector("i");
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+
+  // Keep the Font Awesome icon instead of replacing it with text.
+  themeIcon.className = theme === "dark"
+    ? "fas fa-sun"
+    : "fas fa-moon";
+
+  try {
+    localStorage.setItem("aviator-theme", theme);
+  } catch (error) {}
+}
+
+let savedTheme = "dark";
+
+try {
+  savedTheme = localStorage.getItem("aviator-theme") || "dark";
+} catch (error) {}
+
+if (!["dark", "light"].includes(savedTheme)) {
+  savedTheme = "dark";
+}
+
+setTheme(savedTheme);
+
+
+/* =====================================
+   SOUND SETTINGS
+===================================== */
+
+let soundEnabled = false;
+let audioContext;
+
+const soundToggle = document.getElementById("soundToggle");
+const soundIcon = soundToggle.querySelector("i");
+
+function updateSoundIcon() {
+  soundIcon.className = soundEnabled
+    ? "fas fa-volume-up"
+    : "fas fa-volume-mute";
+}
+
+try {
+  soundEnabled = localStorage.getItem("aviator-sound") === "true";
+} catch (error) {}
+
+updateSoundIcon();
+
+function playSound(frequency) {
+  if (!soundEnabled) return;
+
+  try {
+    const AudioClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioClass) return;
+
+    audioContext ||= new AudioClass();
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.frequency.value = frequency;
+    oscillator.type = "sine";
+
+    gain.gain.setValueAtTime(.04, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      .001,
+      audioContext.currentTime + .18
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + .18);
+  } catch (error) {
+    console.warn("Audio unavailable.");
+  }
+}
+
+themeToggle.addEventListener("click", () => {
+  const current = document.documentElement.dataset.theme;
+  setTheme(current === "dark" ? "light" : "dark");
+  playSound(550);
+});
+
+soundToggle.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  updateSoundIcon();
+
+  try {
+    localStorage.setItem("aviator-sound", String(soundEnabled));
+  } catch (error) {}
+
+  playSound(550);
+});
+
+
+/* =====================================
+   PREDICTION SYSTEM
+   Uses the shared Netlify Function.
+===================================== */
+
+const ODDS_API = "/.netlify/functions/odds";
+
+const predictButton = document.getElementById("predictButton");
+const predictNext = document.getElementById("predictNext");
+const predictStatus = document.getElementById("predictStatus");
+
+let isGenerating = false;
+
+// Once a prediction is displayed, polling cannot replace it.
+let predictionLocked = false;
+let lastGeneratedRound = null;
+
+
+function showInitialPredict(message = "") {
+  predictionLocked = false;
+  lastGeneratedRound = null;
+
+  predictButton.textContent = "PREDICT";
+  predictButton.classList.remove("generated");
+  predictButton.disabled = false;
+
+  predictNext.classList.remove("show");
+
+  predictStatus.textContent = message;
+}
+
+
+function showGeneratedRound(round, lockPrediction = false) {
+  const multiplier = Number(round.multiplier);
+
+  if (!Number.isFinite(multiplier)) {
+    throw new Error("The server returned an invalid prediction.");
+  }
+
+  lastGeneratedRound = round;
+  predictionLocked = lockPrediction;
+
+  predictButton.textContent = `${multiplier.toFixed(2)}X`;
+  predictButton.classList.add("generated");
+  predictButton.disabled = false;
+
+  // Show Predict Next only after a prediction is generated
+  // by the user's Predict button.
+  predictNext.classList.toggle("show", lockPrediction);
+
+  predictStatus.textContent = "PREDICTION GENERATED - GO AND STAKE NOW";
+}
+
+
+function showActiveRound(round) {
+  const multiplier = Number(round.multiplier);
+
+  if (!Number.isFinite(multiplier)) {
+    showInitialPredict("");
+    return;
+  }
+
+  predictionLocked = false;
+  lastGeneratedRound = round;
+
+  predictButton.textContent = `${multiplier.toFixed(2)}X`;
+  predictButton.classList.add("generated");
+  predictButton.disabled = true;
+
+  predictNext.classList.remove("show");
+
+  predictStatus.textContent = "A ROUND IS ALREADY IN PROGRESS";
+}
+
+
+/* =====================================
+   SYNC WITH THE SHARED ROUND
+===================================== */
+
+async function syncRound() {
+  // Do not poll while generating or while the user
+  // is viewing a prediction they have not advanced.
+  if (isGenerating || predictionLocked) return;
+
+  try {
+    const response = await fetch(ODDS_API, {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Could not read the current round.");
+    }
+
+    const round = await response.json();
+
+    // Check again because the user may have generated
+    // a prediction while this request was in progress.
+    if (isGenerating || predictionLocked) return;
+
+    if (round.status === "ready" && round.multiplier !== null) {
+      showGeneratedRound(round, false);
+
+    } else if (round.status === "flying" && round.multiplier !== null) {
+      showActiveRound(round);
+
+    } else {
+      showInitialPredict("");
+    }
+
+  } catch (error) {
+    if (!predictionLocked && !isGenerating) {
+      predictStatus.textContent =
+        "CONNECT TO THE INTERNET TO GENERATE PREDICTION";
+    }
+  }
+}
+
+
+/* =====================================
+   GENERATE A PREDICTION
+===================================== */
+
+async function generatePrediction(isNext = false) {
+  if (isGenerating) return;
+
+  // The main Predict button cannot generate another
+  // prediction while the current one is locked.
+  if (predictionLocked && !isNext) return;
+
+  const previousRound = lastGeneratedRound;
+
+  isGenerating = true;
+
+  if (isNext) {
+    predictionLocked = false;
+    predictNext.classList.remove("show");
+  }
+
+  predictButton.disabled = true;
+  predictButton.classList.remove("generated");
+  predictButton.textContent = "WAIT...";
+
+  predictStatus.textContent = "GENERATING PREDICTION...";
+
+  playSound(720);
+
+  try {
+    const response = await fetch(ODDS_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        action: "generate"
+      })
+    });
+
+    const round = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        round.error || "Unable to generate prediction."
+      );
+    }
+
+    // Lock the new result until Predict Next is clicked.
+    showGeneratedRound(round, true);
+
+    playSound(880);
+
+  } catch (error) {
+    // If Predict Next fails, restore the previous result
+    // so it is not lost.
+    if (isNext && previousRound) {
+      showGeneratedRound(previousRound, true);
+
+    } else {
+      predictionLocked = false;
+      predictButton.disabled = false;
+      predictButton.textContent = "PREDICT";
+      predictButton.classList.remove("generated");
+
+      predictNext.classList.remove("show");
+
+      predictStatus.textContent =
+        error.message || "GENERATION FAILED - PLEASE TRY AGAIN";
+    }
+
+  } finally {
+    isGenerating = false;
+  }
+}
+
+
+/* =====================================
+   BUTTON EVENTS
+===================================== */
+
+predictButton.addEventListener("click", () => {
+  generatePrediction(false);
+});
+
+predictNext.addEventListener("click", () => {
+  generatePrediction(true);
+});
+
+
+/* =====================================
+   INITIAL LOADER
+===================================== */
+
+window.addEventListener("load", () => {
+  window.setTimeout(() => {
+    document.getElementById("loader").classList.add("hide");
+  }, 500);
+});
+
+
+/* =====================================
+   ROUND SYNCHRONIZATION
+===================================== */
+
+// Initial synchronization.
+syncRound();
+
+// Keep synchronization, but never overwrite a locked prediction.
+window.setInterval(syncRound, 3000);
+
+
+// Mouse tilt — safely targets the actual HTML elements.
+const wrap = document.querySelector(".predict-wrap");
+const btn = document.querySelector(".predict-button");
+
+if (wrap && btn && window.matchMedia("(pointer: fine)").matches) {
+  wrap.addEventListener("pointermove", (e) => {
+    const rect = wrap.getBoundingClientRect();
+
+    const rotateY =
+      ((e.clientX - rect.left) / rect.width - 0.5) * 16;
+
+    const rotateX =
+      ((e.clientY - rect.top) / rect.height - 0.5) * -16;
+
+    btn.style.setProperty("--rx", `${rotateX}deg`);
+    btn.style.setProperty("--ry", `${rotateY}deg`);
+  });
+
+  wrap.addEventListener("pointerleave", () => {
+    btn.style.setProperty("--rx", "0deg");
+    btn.style.setProperty("--ry", "0deg");
+  });
+}
+
+</script>
+
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(console.error)); }</script>
+</body>
+</html>
+
