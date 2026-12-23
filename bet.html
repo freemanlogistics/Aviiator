@@ -241,12 +241,12 @@ button {
     border: 0 !important;
 
     color: #d9d9d9;
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 800;
 }
 
 .currency-menu-button i {
-    font-size: 9px;
+    font-size: 16px;
     color: #777;
 }
 
@@ -273,6 +273,84 @@ button {
     height: 1.5px;
     background: #e5e5e5;
     border-radius: 2px;
+}
+
+/* =================================
+   HEADER BALANCE & CURRENCY REFINEMENT
+================================= */
+
+.account-controls {
+    gap: 4px !important;
+}
+
+/* Balance display */
+.game-heading .balance-input {
+    width: 108px !important;
+    min-width: 108px !important;
+
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.1px;
+
+    color: #f1f1f1 !important;
+    text-align: right;
+}
+
+/* Currency selector */
+.game-heading .currency-dropdown {
+    flex-shrink: 0;
+    margin-left: -2px;
+}
+
+.game-heading .currency-menu-button {
+    width: auto !important;
+    min-width: 0 !important;
+
+    padding: 4px 0 !important;
+    margin: 0 !important;
+
+    color: #24b900 !important;
+    font-size: 17px !important;
+    font-weight: 900 !important;
+
+    gap: 0 !important;
+    justify-content: center !important;
+}
+
+/* Hide dropdown arrow */
+.game-heading .currency-menu-button i {
+    display: none !important;
+}
+
+/* Bring chat icon closer */
+.game-heading .header-chat-icon {
+    margin-left: 0 !important;
+    flex-shrink: 0;
+}
+
+/* Smaller screens */
+@media (max-width: 480px) {
+    .account-controls {
+        gap: 3px !important;
+    }
+
+    .game-heading .balance-input {
+        width: 100px !important;
+        min-width: 100px !important;
+        font-size: 15px !important;
+    }
+
+    .game-heading .currency-menu-button {
+        font-size: 16px !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .game-heading .balance-input {
+        width: 91px !important;
+        min-width: 91px !important;
+        font-size: 15px !important;
+    }
 }
 
 /* RESPONSIVE HEADER */
@@ -304,7 +382,7 @@ button {
     }
 
     .currency-menu-button {
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .header-menu-icon {
@@ -325,7 +403,7 @@ button {
     .balance-input {
         width: 60px;
         min-width: 48px;
-        font-size: 10px;
+        font-size: 16px;
     }
 }
 
@@ -467,13 +545,13 @@ button {
     border-radius: 9px;
 
     color: #fff;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
 }
 
 .currency-menu-button i {
     color: #aaa;
-    font-size: 10px;
+    font-size: 14px;
 }
 
 .currency-menu {
@@ -510,7 +588,7 @@ button {
 
     color: #ddd;
     text-align: left;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
 }
 
@@ -2276,7 +2354,7 @@ button {
     .currency-menu-button {
         min-width: 85px;
         padding: 8px;
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .betting-area {
@@ -2604,7 +2682,7 @@ button {
     .currency-menu-button {
         min-width: 75px;
         padding: 7px 6px;
-        font-size: 9px;
+        font-size: 12px;
     }
 
     .header-menu-icon {
@@ -3188,12 +3266,12 @@ button {
 			<div class="account-controls">
 
 				<input class="balance-input"
-					   id="balanceInput"
-					   type="number"
-					   min="0"
-					   step="any"
-					   value="200000"
-					   aria-label="Editable virtual balance">
+				   id="balanceInput"
+				   type="text"
+				   inputmode="decimal"
+				   autocomplete="off"
+				   value="200,000.00"
+				   aria-label="Editable virtual balance">
 
 				<select class="currency-select"
 						id="currencySelect"
@@ -3218,7 +3296,7 @@ button {
 							aria-expanded="false"
 							aria-controls="currencyMenu">
 						NGN
-						<i class="fas fa-chevron-down"></i>
+						<!--<i class="fas fa-chevron-down"></i>-->
 					</button>
 
 					<div class="currency-menu" id="currencyMenu">

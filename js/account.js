@@ -10,6 +10,21 @@ function money(value) {
     return `${formatted} ${currency}`;
 }
 
+function formatBalance(value) {
+    return Number(value || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function parseBalance(value) {
+    const normalized = String(value ?? "").replace(/,/g, "").trim();
+
+    if (!normalized) return NaN;
+
+    return Number(normalized);
+}
+
 function currencySymbol() {
     return (CURRENCIES[currency] || CURRENCIES.NGN).symbol;
 }
@@ -67,22 +82,40 @@ function loadAccount() {
     const currencyMenu = document.getElementById("currencyMenu");
 
     if (balanceInput) {
-        balanceInput.value = balance;
+    balanceInput.value = formatBalance(balance);
 
-        // Save balance whenever the user edits it.
-        if (!balanceInput.dataset.accountBound) {
-            balanceInput.addEventListener("input", function () {
-                const enteredBalance = Number(this.value);
+    if (!balanceInput.dataset.accountBound) {
 
-                if (Number.isFinite(enteredBalance) && enteredBalance >= 0) {
-                    balance = enteredBalance;
-                    saveAccount();
-                }
-            });
+        // Show an unformatted value while editing.
+			balanceInput.addEventListener("focus", function () {
+				this.value = String(balance);
+			});
 
-            balanceInput.dataset.accountBound = "true";
-        }
-    }
+			// Save valid balance changes.
+			balanceInput.addEventListener("input", function () {
+				const enteredBalance = parseBalance(this.value);
+
+				if (Number.isFinite(enteredBalance) && enteredBalance >= 0) {
+					balance = enteredBalance;
+					saveAccount();
+				}
+			});
+
+			// Restore comma separators and two decimal places.
+			balanceInput.addEventListener("blur", function () {
+				const enteredBalance = parseBalance(this.value);
+
+				if (Number.isFinite(enteredBalance) && enteredBalance >= 0) {
+					balance = enteredBalance;
+					saveAccount();
+				}
+
+				this.value = formatBalance(balance);
+			});
+
+			balanceInput.dataset.accountBound = "true";
+		}
+	}	
 
     if (currencySelect) {
         currencySelect.value = currency;
@@ -107,13 +140,12 @@ function updateBalance() {
     const balanceInput = document.getElementById("balanceInput");
 
     if (balanceInput) {
-        balanceInput.value = balance;
+        balanceInput.value = formatBalance(balance);
     }
 
     saveAccount();
     updateMoneyLabels();
 }
-
 
 function updateMoneyLabels() {
     [1, 2].forEach(panel => {

@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = "aviator-v16-shell-v18";
+﻿const CACHE_NAME = "aviator-v16-shell-v20";
 
 const APP_FILES = [
   "/predict.html",
