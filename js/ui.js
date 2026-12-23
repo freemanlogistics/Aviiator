@@ -1,4 +1,4 @@
-﻿
+
 /* =========================================================
    AVIATOR PREDICTOR V16 PRO
    UI CONTROLLER
@@ -6,7 +6,7 @@
 
 
 /* =========================================================
-   TOAST â€” SUCCESSFUL CASH-OUT AMOUNTS ONLY
+   TOAST — SUCCESSFUL CASH-OUT AMOUNTS ONLY
    ========================================================= */
 
 
@@ -438,8 +438,14 @@ function renderPlayerHistory() {
     }
 
     if (total) {
-        total.textContent = money(totalWin);
-    }
+    total.textContent = Number(totalWin || 0).toLocaleString(
+        (CURRENCIES[currency] || CURRENCIES.NGN).locale,
+        {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }
+    );
+}
 
     if (currencyLabel) {
         currencyLabel.textContent =
@@ -448,7 +454,7 @@ function renderPlayerHistory() {
 
     document.querySelectorAll(".historyCurrencyLabel").forEach(label => {
         label.textContent =
-            typeof currency !== "undefined" ? currency : "NGN";
+    typeof currency !== "undefined" ? currency : "NGN";
     });
 
     visiblePlayers.forEach(player => {
@@ -710,4 +716,5 @@ updateRandomPlayers();
 
 // Refresh the displayed players periodically.
 setInterval(updateRandomPlayers, 6000);
+
 

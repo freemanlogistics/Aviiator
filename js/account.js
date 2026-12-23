@@ -7,7 +7,7 @@ function money(value) {
         maximumFractionDigits: 2
     });
 
-    return config.symbol + formatted;
+    return `${formatted} ${currency}`;
 }
 
 function currencySymbol() {
@@ -63,13 +63,43 @@ function loadAccount() {
 
     const balanceInput = document.getElementById("balanceInput");
     const currencySelect = document.getElementById("currencySelect");
+    const currencyButton = document.getElementById("currencyMenuButton");
+    const currencyMenu = document.getElementById("currencyMenu");
 
     if (balanceInput) {
         balanceInput.value = balance;
+
+        // Save balance whenever the user edits it.
+        if (!balanceInput.dataset.accountBound) {
+            balanceInput.addEventListener("input", function () {
+                const enteredBalance = Number(this.value);
+
+                if (Number.isFinite(enteredBalance) && enteredBalance >= 0) {
+                    balance = enteredBalance;
+                    saveAccount();
+                }
+            });
+
+            balanceInput.dataset.accountBound = "true";
+        }
     }
 
     if (currencySelect) {
         currencySelect.value = currency;
+    }
+
+    // Refresh the visible currency button after restoring saved currency.
+    if (currencyButton && currencyButton.firstChild) {
+        currencyButton.firstChild.nodeValue = currency + " ";
+    }
+
+    if (currencyMenu) {
+        currencyMenu.querySelectorAll("[data-currency]").forEach(item => {
+            item.classList.toggle(
+                "active",
+                item.dataset.currency === currency
+            );
+        });
     }
 }
 
@@ -172,9 +202,9 @@ function initializeCurrencySelector() {
         if (currencyButton) {
             const option = currencySelect.options[currencySelect.selectedIndex];
 
-            currencyButton.textContent = option
-                ? option.textContent
-                : currency;
+            if (currencyButton.firstChild) {
+				currencyButton.firstChild.nodeValue = currency + " ";
+			}
         }
 
         if (currencyMenu) {
